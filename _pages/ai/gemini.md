@@ -23,7 +23,7 @@ _API keys_ are how companies keep track of who is using their APIs and services.
 In order to get an _API key_ we have to be logged into a Google account and start an AI Studio project [here](https://aistudio.google.com/). Clicking on the _Get API key_ button and then the _+ Create API key_ button should be enough to start a project and get a key.
 
 <div class="scaled-images left">
-  <img src="{{ 'assets/images/ai/gemini-key-00.gif' |relative_url }}">
+  <img src="{{ 'assets/images/ai/gemini-api-00.gif' |relative_url }}">
 </div>
 
 We have to save this key somewhere safe. It's like a password for logging into the Gemini servers.

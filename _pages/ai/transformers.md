@@ -96,3 +96,4 @@ This will help us navigate the format of the result returned by the model. If we
 <div class="youtube-container s16x9">
   <iframe width="800" height="450" src="https://editor.p5js.org/shfitz/sketches/kcAJNYCT3" frameborder="0" allowfullscreen></iframe>
 </div>
+[open sketch in new window](https://editor.p5js.org/shfitz/sketches/kcAJNYCT3)

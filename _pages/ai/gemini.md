@@ -16,22 +16,14 @@ The process/code is similar to how we used models through `Gradio` because we'll
 
 Let's take a look at how to use Google's `Gemini` models to describe images.
 
-We'll start with the plain `Transformers.js` image description sketch we had a few tutorials back:
+We can start with the  `Transformers.js` [image description sketch](https://editor.p5js.org/shfitz/sketches/kcAJNYCT3) we used previously and add a text input field for pasting a Gemini "_API key_".
 
-{% include p5-editor.html id="ZuwaVgRID" %}
-
-Let's remove the `Transformers.js` code and get the sketch ready for a new model:
-
-{% include p5-editor.html id="5oLO0FGaq" %}
-
-We've also added a text input field for pasting a Gemini "_API key_".
-
-What's an _API key_ ? It's how companies keep track of who is using their APIs and services. In this case, it's how Google keeps track of how often we use Gemini and if we're not going over any of the limits of their free tier.
+_API keys_ are how companies keep track of who is using their APIs and services. In this case, it's how Google keeps track of how often we use Gemini and if we're not going over any of the limits of their free tier.
 
 In order to get an _API key_ we have to be logged into a Google account and start an AI Studio project [here](https://aistudio.google.com/). Clicking on the _Get API key_ button and then the _+ Create API key_ button should be enough to start a project and get a key.
 
 <div class="scaled-images left">
-  <img src="{{ 'assets/images/ai/gemini-key-00.jpg' |relative_url }}">
+  <img src="{{ 'assets/images/ai/gemini-key-00.gif' |relative_url }}">
 </div>
 
 We have to save this key somewhere safe. It's like a password for logging into the Gemini servers.
@@ -39,7 +31,7 @@ We have to save this key somewhere safe. It's like a password for logging into t
 Now, we can head over to the Gemini API documentation [here](https://ai.google.dev/gemini-api/docs/text-generation#javascript), and see how to add a Gemini client to our `p5.js` sketch.
 
 <div class="scaled-images left">
-  <img src="{{ 'assets/images/ai/gemini-api-00.jpg' |relative_url }}">
+  <img src="{{ 'assets/images/ai/gemini-api-00.png' |relative_url }}">
 </div>
 
 Again, we'll have to adapt this to work in a `p5.js` sketch. It's not that bad.
@@ -48,64 +40,88 @@ Because we need an API key when creating a `GoogleGenAI` object, we'll just put 
 
 This way, when we hit the _Describe_ button for the first time, our `gemini` variable will be un-instantiated, and we'll load the library, read the API key value from the text box, and create a `GoogleGenAI` object:
 ```js
-if (!gemini){
-  let module = await import(gUrl);
-  gemini = new module.GoogleGenAI({ apiKey: apiText.value });
-}
+  let geminiKey =apiText.value();
+
+  if (!gemini) {
+    const module = await import(url);
+    gemini = new module.GoogleGenAI(
+      { apiKey: geminiKey });
+  }
 ```
 
-Here's the code so far. Same as before, but different:
-
-{% include p5-editor.html id="g_Z1QQ5yD" %}
-
-If we dig around the API documentation enough, eventually we'll find [this bit of code](https://ai.google.dev/gemini-api/docs/image-understanding#javascript_1) that describes how to send images to the model.
-
-Again, we have to adapt this to `p5.js`.
+If we dig around the API documentation enough, eventually we'll find [this bit of code](https://ai.google.dev/gemini-api/docs/image-understanding#javascript_1) that describes how to send images to the model, we have to adapt this to `p5.js`.
 
 The first thing we have to do is make sure our image's `dataURL` is in `jpeg` format, and remove the header that specifies that it's in `jpeg` format:
 ```js
-let imgUrl = mCamera.canvas
-  .toDataURL("image/jpeg")
-  .replace("data:image/jpeg;base64,", "");
+mFrame.canvas.toDataURL("image/jpeg").replace("data:image/jpeg;base64,", "")
 ```
 
 Then we can create an image data object:
 ```js
-let imgData = {
-  data: imgUrl,
-  mimeType: "image/jpeg",
-};
+  let imgData = {
+    data: mFrame.canvas.toDataURL("image/jpeg").replace("data:image/jpeg;base64,", ""),
+    mimeType: "image/jpeg",
+  };
 ```
 
 And, finally, call the model with the image data and a prompt asking it to describe the image:
 ```js
-let response = await gemini.models.generateContent({
-  model: "gemini-2.0-flash",
-  contents: [
-    { text: "Describe this image" },
-    { inlineData: imgData }
-  ],
-});
+  let response = await gemini.models.generateContent({
+    model: "gemini-3.5-flash-lite",
+    contents: [
+      { text: "describe this image in a few sentences" },
+      { inlineData: imgData },
+    ],
+  });
 ```
 
 The description will be in `response.text`.
 
+```js
+caption = response.text;
+```
+
+There is the opportunity to pass some text that can configure the model when it is sent to the server. You can change the default "describe this image in a few sentences" by updating the `text` value with a varialble:
+
+```js
+voicestyle = styleInput.value();
+
+  let response = await gemini.models.generateContent({
+    model: "gemini-3.5-flash-lite",
+    contents: [
+      { text: voicestyle },
+      { inlineData: imgData },
+    ],
+  });
+  caption = response.text;
+```
+
 Now we can run this sketch and get some descriptions from Gemini. We just have to make sure we have our API key in the text box:
 
-{% include p5-editor.html id="D0EjbXv30" %}
+<div class="youtube-container s16x9">
+  <iframe width="800" height="450" src="https://editor.p5js.org/shfitz/sketches/rPkiDYQcB" frameborder="0" allowfullscreen></iframe>
+</div>
+[open sketch in new window](https://editor.p5js.org/shfitz/sketches/rPkiDYQcB)
 
 ## Chatting with Gemini
 
 Chatting with the model is even easier, in terms of the code. It can be exactly the same as above, but we don't need to encode an image:
 ```js
 let response = await gemini.models.generateContent({
-  model: "gemini-2.0-flash",
+  model: "gemini-3.5-flash-lite",
   contents: [
     { text: "Why is the sky blue?" }
   ],
 });
 ```
 
-Here's a sketch with an extra text box for inputting questions to the model:
+Here's a sketch with a text box for inputting questions to the model:
 
-{% include p5-editor.html id="FHMs5kya3" %}
+<div class="youtube-container s16x9">
+  <iframe width="800" height="450" src="https://editor.p5js.org/shfitz/sketches/HObo1er8d" frameborder="0" allowfullscreen></iframe>
+</div>
+[open sketch in new window](https://editor.p5js.org/shfitz/sketches/HObo1er8d)
+
+
+
+
